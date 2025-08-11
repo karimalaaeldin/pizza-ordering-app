@@ -1,0 +1,37 @@
+import { Routes } from "@/constant/enums";
+import { Locale } from "@/i18n.config";
+import { authOptions } from "@/server/auth";
+import { UserRole } from "@prisma/client";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import getTrans from "@/lib/translation";
+import EditUserForm from "@/components/edit-user-form";
+
+export default async function ProfilePage({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) {
+  const session = await getServerSession(authOptions);
+  const { locale } = await params;
+  const translations = await getTrans(locale);
+
+  if (session && session.user.role === UserRole.ADMIN) {
+    redirect(`/${locale}/${Routes.ADMIN}`);
+  }
+
+  return (
+    <main>
+      <section className="section-gap">
+        <div className="container">
+          <h1 className="text-primary text-center font-bold text-4xl italic mb-10">
+            {translations.profile.title}
+          </h1>
+          {session?.user && (
+            <EditUserForm user={session.user} translations={translations} />
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
